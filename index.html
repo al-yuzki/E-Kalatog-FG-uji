@@ -726,10 +726,10 @@ function cekTanggal(){
 let noRek="";
 function payInfo(){
   const b=site.bayar.filter(x=>x.nama)[$("#fPay").value===""?-1:+$("#fPay").value];
-  const info=b?String(b.info||"").trim():"", pemilik=b?String(b.pemilik||"").trim():"";
+  const info=b?String(b.info||"").trim():"", pemilik=b?String(b.pemilik||"").trim():"", bank=b?String(b.bank||"").trim():"";
   noRek=/^[\d\s.\-]+$/.test(info)?info.replace(/\D/g,""):(info.match(/\d{5,}/)||[""])[0];
-  $("#payInfo").hidden=!(info||pemilik);
-  $("#payText").textContent=info||pemilik?[b.nama,info,pemilik].filter(Boolean).join("-"):"";
+  $("#payInfo").hidden=!(bank||info||pemilik);
+  $("#payText").textContent=bank||info||pemilik?[bank||b.nama,info,pemilik].filter(Boolean).join("-"):"";
   $("#copyRek").hidden=!noRek;
 }
 async function salin(t){
@@ -1129,7 +1129,7 @@ function fillBayar(){
   const ch=()=>persist(true);
   listEditor($("#bShip"),site.ongkir,[{k:"wilayah",ph:"Area"},{k:"biaya",ph:"Biaya, mis. 15000"}],()=>({wilayah:"",biaya:""}),ch);
   listEditor($("#bVoucher"),site.voucher,[{k:"kode",ph:"Kode"},{k:"potongan",ph:"10% atau 15000"},{k:"min",ph:"Min. belanja"}],()=>({kode:"",potongan:"",min:""}),ch);
-  listEditor($("#bPay"),site.bayar,[{k:"nama",ph:"Nama metode"},{k:"info",ph:"No. rekening"},{k:"pemilik",ph:"Nama penerima"}],()=>({nama:"",info:"",pemilik:""}),ch);
+  listEditor($("#bPay"),site.bayar,[{k:"nama",ph:"Nama metode"},{k:"bank",ph:"Nama bank"},{k:"info",ph:"No. rekening"},{k:"pemilik",ph:"Nama penerima"}],()=>({nama:"",bank:"",info:"",pemilik:""}),ch);
 }
 $("#jApi").addEventListener("input",()=>{site.apiJadwal=$("#jApi").value.trim();persist(true);});
 $("#aJadwal").addEventListener("click",()=>{$("#jApi").value=site.apiJadwal;site.terisi.sort();listEditor($("#jList"),site.terisi,[{k:null,type:"date"}],"",()=>persist(true));showM("mJadwal");});
