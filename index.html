@@ -681,7 +681,7 @@ function resolveCart(){
   const out=[];
   cart=cart.filter(c=>{
     const p=products.find(x=>x.id===c.id), v=p&&p.variants.find(x=>x.size===c.size);
-    if(p&&v&&p.stock&&c.qty>0){c.qty=1;out.push({p,v,qty:1,c});return true;}
+    if(p&&v&&p.stock&&c.qty>0){c.qty=1;const d=p.variants.find(x=>!x.size.startsWith("+")), base=d&&v.size.startsWith("+")?d:null;out.push({p,v,d,base,harga:v.price+(base?base.price:0),qty:1,c});return true;}
     return false;
   });
   return out;
@@ -761,13 +761,15 @@ function drawSum(sub){
   $("#oNote").textContent=h.z?"Total akhir kami konfirmasi lewat WhatsApp.":"Belum termasuk biaya transport. Kami konfirmasi lewat WhatsApp.";
 }
 function drawCart(){
-  const items=resolveCart(), n=items.reduce((s,i)=>s+i.qty,0), tot=items.reduce((s,i)=>s+i.qty*i.v.price,0);
+  const items=resolveCart(), n=items.reduce((s,i)=>s+i.qty,0), tot=items.reduce((s,i)=>s+i.qty*i.harga,0);
   $("#cartN").textContent=n; $("#cartTop").classList.toggle("isi",n>0);
   $("#cartBar").hidden=!n||editMode;
   $("#cbText").textContent="🛒 "+n+" item · "+rupiah(tot);
   $("#oItems").innerHTML=items.length?items.map(i=>`<div class="oi" data-id="${esc(i.p.id)}" data-size="${esc(i.v.size)}">
-      <strong class="nm">${esc(i.p.name)}</strong>${i.p.variants.length>1?`<small class="nm">Pilih paket</small><select aria-label="Pilih paket ${esc(i.p.name)}">${i.p.variants.map(v=>`<option value="${esc(v.size)}"${v===i.v?" selected":""}>${esc(v.size)} — ${rupiah(v.price)}</option>`).join("")}</select>`:`<small>${esc(i.v.size)}</small>`}
-      <div class="sub">${rupiah(i.v.price*i.qty)}</div>
+<strong>${esc(i.p.name)}${i.d&&i.p.variants.length>1?` <small>(${esc(i.d.size)})</small>`:""}</strong>
+      <div class="sub">${i.d&&i.p.variants.length>1?rupiah(i.d.price):""}</div>
+      ${i.p.variants.length>1?`<small class="nm">Pilih paket</small><select aria-label="Pilih paket ${esc(i.p.name)}">${i.p.variants.map(v=>`<option value="${esc(v.size)}"${v===i.v?" selected":""}>${v===i.d?"Tanpa paket tambahan":esc(v.size)+" — "+rupiah(v.price)}</option>`).join("")}</select>`:`<small>${esc(i.v.size)}</small>`}
+      <div class="sub">${i.p.variants.length>1&&i.v===i.d?rupiah(0):rupiah(i.v.price)}</div>
       <button type="button" class="rm" data-a="rm">Hapus</button></div>`).join(""):'<p class="oempty">Pesanan masih kosong.</p>';
   drawSum(tot);
   $("#oSend").disabled=!items.length;
@@ -817,12 +819,12 @@ $("#orderForm").addEventListener("submit",async e=>{
   if(!cekTanggal()){const el=$("#oErr");el.textContent=PESAN_TERISI;el.hidden=false;return;}
   if(errs.length){const el=$("#oErr");el.textContent="Mohon lengkapi: "+errs.join(", ")+".";el.hidden=false;return;}
   try{const k={};OF.forEach(id=>{if(!["fNote","fZip","fTime"].includes(id))k[id]=val(id);});localStorage.setItem("foto_cust",JSON.stringify(k));}catch(x){}
-  const total=items.reduce((s,i)=>s+i.qty*i.v.price,0);
+  const total=items.reduce((s,i)=>s+i.qty*i.harga,0);
   const h=hitung(total), bayar=site.bayar.filter(b=>b.nama)[$("#fPay").value===""?-1:+$("#fPay").value];
   const links=items.map(i=>productLink(i.p)).filter(Boolean);
   const msg=[
     `Halo ${store.name}, saya ingin memesan:`,"",
-    ...items.map((i,n)=>`${n+1}. ${i.p.name} (${i.v.size}) = ${rupiah(i.v.price*i.qty)}`),"",
+    ...items.flatMap((i,n)=>i.base?[`${n+1}. ${i.p.name} (${i.base.size}) = ${rupiah(i.base.price)}`,`    Paket ${i.v.size} = ${rupiah(i.v.price)}`]:[`${n+1}. ${i.p.name} (${i.v.size}) = ${rupiah(i.harga)}`]),"",
     `Subtotal: ${rupiah(total)}`,
     h.diskon?`Diskon (${h.kode}): -${rupiah(h.diskon)}`:null,
     h.z?`Transport ${h.z.wilayah}: ${rupiah(h.ongkir)}`:null,
