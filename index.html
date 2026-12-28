@@ -165,7 +165,9 @@ details ol{padding-left:20px;margin-top:6px;display:grid;gap:4px}
 /* Pesanan */
 .oi{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0}
 .oi small{color:var(--muted)}
-.oi select{width:100%;margin-top:6px;font-size:16px}
+.oi .nm{grid-column:1/-1}
+.oi select{width:100%;min-width:0;font-size:16px}
+.oi .sub{white-space:nowrap}
 .oi .qty{display:flex;align-items:center;gap:8px;grid-column:1/2}
 .oi .qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:1rem}
 .oi .sub{text-align:right;font-weight:600}
@@ -764,7 +766,7 @@ function drawCart(){
   $("#cartBar").hidden=!n||editMode;
   $("#cbText").textContent="🛒 "+n+" item · "+rupiah(tot);
   $("#oItems").innerHTML=items.length?items.map(i=>`<div class="oi" data-id="${esc(i.p.id)}" data-size="${esc(i.v.size)}">
-      <div><strong>${esc(i.p.name)}</strong><br>${i.p.variants.length>1?`<select aria-label="Pilih durasi ${esc(i.p.name)}">${i.p.variants.map(v=>`<option value="${esc(v.size)}"${v===i.v?" selected":""}>${esc(v.size)} — ${rupiah(v.price)}</option>`).join("")}</select>`:`<small>${esc(i.v.size)} · ${rupiah(i.v.price)}</small>`}</div>
+      <strong class="nm">${esc(i.p.name)}</strong>${i.p.variants.length>1?`<small class="nm">Pilih paket</small><select aria-label="Pilih paket ${esc(i.p.name)}">${i.p.variants.map(v=>`<option value="${esc(v.size)}"${v===i.v?" selected":""}>${esc(v.size)} — ${rupiah(v.price)}</option>`).join("")}</select>`:`<small>${esc(i.v.size)}</small>`}
       <div class="sub">${rupiah(i.v.price*i.qty)}</div>
       <button type="button" class="rm" data-a="rm">Hapus</button></div>`).join(""):'<p class="oempty">Pesanan masih kosong.</p>';
   drawSum(tot);
