@@ -407,9 +407,13 @@ details ol{padding-left:20px;margin-top:6px;display:grid;gap:4px}
       </div>
       <label>Deskripsi<textarea id="eDesc" rows="3"></textarea></label>
       <div>
-        <label style="margin-bottom:6px">Pilihan paket &amp; harga *</label>
+        <label>Harga (Rp) *<input id="ePrice" inputmode="numeric" placeholder="750000"></label>
+      </div>
+      <div>
+        <label style="margin-bottom:6px">Paket tambahan (opsional)</label>
+        <p class="hint" style="margin-bottom:8px">Harga di sini ditambahkan ke harga utama.</p>
         <div id="eVars"></div>
-        <button type="button" class="btn sec sm" id="eAddVar">+ Tambah pilihan paket</button>
+        <button type="button" class="btn sec sm" id="eAddVar">+ Tambah paket tambahan</button>
       </div>
       <label class="chk"><input type="checkbox" id="eStock" checked> Bisa dipesan</label>
       <p class="msg bad" id="eErr" hidden></p>
@@ -572,10 +576,19 @@ try{
   document.querySelector("#empty").textContent="Katalog gagal dimuat. Pastikan file data.json ada di sebelah index.html, lalu muat ulang.";
   return;
 }
-let store=DATA.store, products=DATA.products, site=mergeSite(DATA.site);
+let store=DATA.store, products=rapikan(DATA.products), site=mergeSite(DATA.site);
 let editMode=false, dirty=false, baseRev=DATA.rev||0;
 let category="Semua", query="", sort="default";
 const DRAFT="foto_draft", AUTH="foto_auth", CFG="foto_cfg", SESS="foto_edit", CART="foto_cart";
+/* variants[0] = harga utama (tanpa nama), sisanya paket tambahan */
+function rapikan(list){
+  list.forEach(p=>{
+    const v=p.variants; if(!v||!v.length)return;
+    const i=Math.max(0,v.findIndex(x=>!String(x.size).startsWith("+")));
+    const [utama]=v.splice(i,1); v.unshift({...utama,size:""});
+  });
+  return list;
+}
 const imgsOf=p=>p.images&&p.images.length?p.images:(p.image?[p.image]:[]);
 const usable=u=>!!u&&!u.startsWith("data:");
 
@@ -626,7 +639,7 @@ function applySite(){
   if(site.logo){lg.src=site.logo;lg.hidden=false;}else{lg.hidden=true;lg.removeAttribute("src");}
   $("#hero").style.backgroundImage=site.cover?`linear-gradient(rgba(40,28,15,.58),rgba(40,28,15,.72)),url(${JSON.stringify(site.cover)})`:"";
 }
-const minPrice=p=>Math.min(...p.variants.map(v=>v.price));
+const minPrice=p=>p.variants[0].price;
 
 function drawChips(){
   const cats=["Semua",...new Set(products.map(p=>p.category).filter(Boolean))];
@@ -680,8 +693,8 @@ const saveCart=()=>{try{localStorage.setItem(CART,JSON.stringify(cart));}catch(e
 function resolveCart(){
   const out=[];
   cart=cart.filter(c=>{
-    const p=products.find(x=>x.id===c.id), v=p&&p.variants.find(x=>x.size===c.size);
-    if(p&&v&&p.stock&&c.qty>0){c.qty=1;const d=p.variants.find(x=>!x.size.startsWith("+")), base=d&&v.size.startsWith("+")?d:null;out.push({p,v,d,base,harga:v.price+(base?base.price:0),qty:1,c});return true;}
+    const p=products.find(x=>x.id===c.id), v=p&&(p.variants.find(x=>x.size===c.size)||(String(c.size).startsWith("+")?null:p.variants[0]));
+    if(p&&v&&p.stock&&c.qty>0){c.qty=1;c.size=v.size;const d=p.variants[0], base=v===d?null:d;out.push({p,v,d,base,harga:v.price+(base?base.price:0),qty:1,c});return true;}
     return false;
   });
   return out;
@@ -766,9 +779,9 @@ function drawCart(){
   $("#cartBar").hidden=!n||editMode;
   $("#cbText").textContent="🛒 "+n+" item · "+rupiah(tot);
   $("#oItems").innerHTML=items.length?items.map(i=>`<div class="oi" data-id="${esc(i.p.id)}" data-size="${esc(i.v.size)}">
-<strong>${esc(i.p.name)}${i.d&&i.p.variants.length>1?` <small>(${esc(i.d.size)})</small>`:""}</strong>
+<strong>${esc(i.p.name)}</strong>
       <div class="sub">${i.d&&i.p.variants.length>1?rupiah(i.d.price):""}</div>
-      ${i.p.variants.length>1?`<small class="nm">Pilih paket</small><select aria-label="Pilih paket ${esc(i.p.name)}">${i.p.variants.map(v=>`<option value="${esc(v.size)}"${v===i.v?" selected":""}>${v===i.d?"Tanpa paket tambahan":esc(v.size)+" — "+rupiah(v.price)}</option>`).join("")}</select>`:`<small>${esc(i.v.size)}</small>`}
+      ${i.p.variants.length>1?`<small class="nm">Paket tambahan</small><select aria-label="Paket tambahan ${esc(i.p.name)}">${i.p.variants.map(v=>`<option value="${esc(v.size)}"${v===i.v?" selected":""}>${v===i.d?"Tanpa paket tambahan":esc(v.size)+" — "+rupiah(v.price)}</option>`).join("")}</select>`:"<small></small>"}
       <div class="sub">${i.p.variants.length>1&&i.v===i.d?rupiah(0):rupiah(i.v.price)}</div>
       <button type="button" class="rm" data-a="rm">Hapus</button></div>`).join(""):'<p class="oempty">Pesanan masih kosong.</p>';
   drawSum(tot);
@@ -824,7 +837,7 @@ $("#orderForm").addEventListener("submit",async e=>{
   const links=items.map(i=>productLink(i.p)).filter(Boolean);
   const msg=[
     `Halo ${store.name}, saya ingin memesan:`,"",
-    ...items.flatMap((i,n)=>i.base?[`${n+1}. ${i.p.name} (${i.base.size}) = ${rupiah(i.base.price)}`,`    Paket ${i.v.size} = ${rupiah(i.v.price)}`]:[`${n+1}. ${i.p.name} (${i.v.size}) = ${rupiah(i.harga)}`]),"",
+    ...items.flatMap((i,n)=>i.base?[`${n+1}. ${i.p.name} = ${rupiah(i.base.price)}`,`    Tambahan ${i.v.size} = ${rupiah(i.v.price)}`]:[`${n+1}. ${i.p.name} = ${rupiah(i.harga)}`]),"",
     `Subtotal: ${rupiah(total)}`,
     h.diskon?`Diskon (${h.kode}): -${rupiah(h.diskon)}`:null,
     h.z?`Transport ${h.z.wilayah}: ${rupiah(h.ongkir)}`:null,
@@ -970,7 +983,7 @@ function loadDraft(){
     const d=JSON.parse(localStorage.getItem(DRAFT)||"null");
     if(!d||!d.dirty||!d.store||!d.products){localStorage.removeItem(DRAFT);return;}
     if((d.rev||0)!==(DATA.rev||0)&&!confirm("Draf di perangkat ini dibuat dari versi katalog yang lebih lama.\n\nOK = tetap pakai draf\nBatal = buang draf, pakai versi terbaru")){localStorage.removeItem(DRAFT);return;}
-    store=d.store;products=d.products;site=mergeSite(d.site);dirty=true;baseRev=d.rev||0;
+    store=d.store;products=rapikan(d.products);site=mergeSite(d.site);dirty=true;baseRev=d.rev||0;
   }catch(e){}
 }
 function persist(mark){
@@ -1014,7 +1027,7 @@ function resizeImage(file,max,mime){
 let editIdx=-1, editImages=[];
 function varRow(v){
   const d=document.createElement("div"); d.className="vrow";
-  d.innerHTML=`<input placeholder="Nama paket, mis. + 1 Album" value="${esc(v&&v.size||"")}" data-f="size">
+  d.innerHTML=`<input placeholder="Mis. + 1 Album" value="${esc(v&&v.size||"")}" data-f="size">
     <input placeholder="Harga, mis. 160000" inputmode="numeric" value="${v&&v.price?esc(v.price):""}" data-f="price">
     <button type="button" class="btn red sm" aria-label="Hapus pilihan">✕</button>`;
   d.querySelector("button").onclick=()=>d.remove();
@@ -1033,12 +1046,14 @@ $("#eGal").addEventListener("click",e=>{
 });
 function openEditor(i){
   editIdx=i;
-  const p=i>=0?products[i]:{name:"",category:"",origin:"",flower:"",desc:"",badge:"",variants:[{}],stock:true};
+  const p=i>=0?products[i]:{name:"",category:"",origin:"",flower:"",desc:"",badge:"",variants:[],stock:true};
   $("#eTitle").textContent=i>=0?"Edit paket":"Tambah paket";
   $("#eName").value=p.name; $("#eCat").value=p.category||""; $("#eBadge").value=p.badge||"";
   $("#eOrigin").value=p.origin||""; $("#eFlower").value=p.flower||""; $("#eDesc").value=p.desc||"";
   $("#eStock").checked=p.stock!==false; editImages=imgsOf(p).slice(); drawGal();
-  $("#eVars").innerHTML=""; (p.variants&&p.variants.length?p.variants:[{}]).forEach(v=>$("#eVars").appendChild(varRow(v)));
+  const [utama,...tambahan]=p.variants||[];
+  $("#ePrice").value=utama&&utama.price?utama.price:"";
+  $("#eVars").innerHTML=""; tambahan.forEach(v=>$("#eVars").appendChild(varRow(v)));
   $("#eErr").hidden=true; $("#eFile").value=""; showM("mEdit");
 }
 $("#aAdd").addEventListener("click",()=>openEditor(-1));
@@ -1059,15 +1074,17 @@ function slug(n){
 $("#eForm").addEventListener("submit",e=>{
   e.preventDefault();
   const name=$("#eName").value.trim();
-  const variants=[...document.querySelectorAll("#eVars .vrow")].map(r=>({
+  const harga=angka($("#ePrice").value);
+  const tambahan=[...document.querySelectorAll("#eVars .vrow")].map(r=>({
     size:r.querySelector('[data-f="size"]').value.trim(),
     price:parseInt(r.querySelector('[data-f="price"]').value.replace(/\D/g,""),10)||0
   })).filter(v=>v.size||v.price);
   const err=[];
   if(!name)err.push("Nama paket wajib diisi.");
-  if(!variants.length)err.push("Isi minimal satu pilihan paket dan harga.");
-  if(variants.some(v=>!v.size||v.price<=0))err.push("Setiap pilihan harus punya nama paket dan harga lebih dari 0.");
+  if(harga<=0)err.push("Harga wajib diisi.");
+  if(tambahan.some(v=>!v.size||v.price<=0))err.push("Setiap paket tambahan harus punya nama dan harga lebih dari 0.");
   if(err.length){const el=$("#eErr");el.textContent=err.join("\n");el.hidden=false;return;}
+  const variants=[{size:"",price:harga},...tambahan];
   const old=editIdx>=0?products[editIdx]:null;
   const item=Object.assign({},old||{},{
     id:old?old.id:slug(name),name,category:$("#eCat").value.trim()||"Lainnya",
