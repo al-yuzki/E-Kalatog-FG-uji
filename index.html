@@ -407,9 +407,9 @@ details ol{padding-left:20px;margin-top:6px;display:grid;gap:4px}
       </div>
       <label>Deskripsi<textarea id="eDesc" rows="3"></textarea></label>
       <div>
-        <label style="margin-bottom:6px">Durasi &amp; harga *</label>
+        <label style="margin-bottom:6px">Pilihan paket &amp; harga *</label>
         <div id="eVars"></div>
-        <button type="button" class="btn sec sm" id="eAddVar">+ Tambah durasi</button>
+        <button type="button" class="btn sec sm" id="eAddVar">+ Tambah pilihan paket</button>
       </div>
       <label class="chk"><input type="checkbox" id="eStock" checked> Bisa dipesan</label>
       <p class="msg bad" id="eErr" hidden></p>
@@ -1012,9 +1012,9 @@ function resizeImage(file,max,mime){
 let editIdx=-1, editImages=[];
 function varRow(v){
   const d=document.createElement("div"); d.className="vrow";
-  d.innerHTML=`<input placeholder="Durasi, mis. 4 jam" value="${esc(v&&v.size||"")}" data-f="size">
+  d.innerHTML=`<input placeholder="Nama paket, mis. + 1 Album" value="${esc(v&&v.size||"")}" data-f="size">
     <input placeholder="Harga, mis. 160000" inputmode="numeric" value="${v&&v.price?esc(v.price):""}" data-f="price">
-    <button type="button" class="btn red sm" aria-label="Hapus ukuran">✕</button>`;
+    <button type="button" class="btn red sm" aria-label="Hapus pilihan">✕</button>`;
   d.querySelector("button").onclick=()=>d.remove();
   return d;
 }
@@ -1063,8 +1063,8 @@ $("#eForm").addEventListener("submit",e=>{
   })).filter(v=>v.size||v.price);
   const err=[];
   if(!name)err.push("Nama paket wajib diisi.");
-  if(!variants.length)err.push("Isi minimal satu ukuran dan harga.");
-  if(variants.some(v=>!v.size||v.price<=0))err.push("Setiap ukuran harus punya nama ukuran dan harga lebih dari 0.");
+  if(!variants.length)err.push("Isi minimal satu pilihan paket dan harga.");
+  if(variants.some(v=>!v.size||v.price<=0))err.push("Setiap pilihan harus punya nama paket dan harga lebih dari 0.");
   if(err.length){const el=$("#eErr");el.textContent=err.join("\n");el.hidden=false;return;}
   const old=editIdx>=0?products[editIdx]:null;
   const item=Object.assign({},old||{},{
