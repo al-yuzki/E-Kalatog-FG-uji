@@ -165,6 +165,7 @@ details ol{padding-left:20px;margin-top:6px;display:grid;gap:4px}
 /* Pesanan */
 .oi{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border-bottom:1px dashed var(--line);padding:8px 0}
 .oi small{color:var(--muted)}
+.oi select{width:100%;margin-top:6px;font-size:16px}
 .oi .qty{display:flex;align-items:center;gap:8px;grid-column:1/2}
 .oi .qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:1rem}
 .oi .sub{text-align:right;font-weight:600}
@@ -645,7 +646,6 @@ function render(){
   $("#grid").innerHTML=list.map(p=>{
     const i=products.indexOf(p), imgs=imgsOf(p);
     const thumb=imgs[0]?`<img src="${esc(imgs[0])}" alt="${esc(p.name)}" loading="lazy">`:"📷";
-    const opts=p.variants.map((v,k)=>`<option value="${k}">${esc(v.size)} — ${rupiah(v.price)}</option>`).join("");
     const adm=editMode?`<div class="adm" data-i="${i}">
       <button data-a="edit">Edit</button>
       <button data-a="stock">${p.stock?"Nonaktifkan":"Aktifkan"}</button>
@@ -658,7 +658,6 @@ function render(){
         <p class="meta">🕒 Jam kerja ${esc(p.origin)}${p.flower?" · "+esc(p.flower):""}</p>
         <p class="desc">${esc(p.desc)}</p>
         <p class="price">Mulai ${rupiah(minPrice(p))}</p>
-        <div class="row"><select ${p.stock?"":"disabled"} aria-label="Pilih durasi">${opts}</select></div>
         <div class="brow">
           <button class="add order" ${p.stock?"":"disabled"}>${p.stock?"Pesan via WhatsApp":"Tidak tersedia"}</button>
           <button class="addc" ${p.stock?"":"disabled"} aria-label="Tambah ke keranjang" title="Tambah ke keranjang">🛒+</button>
@@ -685,10 +684,9 @@ function resolveCart(){
   });
   return out;
 }
-function addToCart(id,vi){
+function addToCart(id){
   const p=products.find(x=>x.id===id); if(!p||!p.stock)return;
-  const v=p.variants[vi]; const c=cart.find(x=>x.id===id&&x.size===v.size);
-  if(!c)cart.push({id,size:v.size,qty:1});
+  if(!cart.some(x=>x.id===id))cart.push({id,size:p.variants[0].size,qty:1});
   saveCart(); drawCart();
 }
 const angka=v=>parseInt(String(v||"").replace(/\D/g,""),10)||0;
@@ -766,7 +764,7 @@ function drawCart(){
   $("#cartBar").hidden=!n||editMode;
   $("#cbText").textContent="🛒 "+n+" item · "+rupiah(tot);
   $("#oItems").innerHTML=items.length?items.map(i=>`<div class="oi" data-id="${esc(i.p.id)}" data-size="${esc(i.v.size)}">
-      <div><strong>${esc(i.p.name)}</strong><br><small>${esc(i.v.size)} · ${rupiah(i.v.price)}</small></div>
+      <div><strong>${esc(i.p.name)}</strong><br>${i.p.variants.length>1?`<select aria-label="Pilih durasi ${esc(i.p.name)}">${i.p.variants.map(v=>`<option value="${esc(v.size)}"${v===i.v?" selected":""}>${esc(v.size)} — ${rupiah(v.price)}</option>`).join("")}</select>`:`<small>${esc(i.v.size)} · ${rupiah(i.v.price)}</small>`}</div>
       <div class="sub">${rupiah(i.v.price*i.qty)}</div>
       <button type="button" class="rm" data-a="rm">Hapus</button></div>`).join(""):'<p class="oempty">Pesanan masih kosong.</p>';
   drawSum(tot);
@@ -780,6 +778,11 @@ $("#oItems").addEventListener("click",e=>{
   if(b.dataset.a==="dec")c.qty--;
   if(b.dataset.a==="rm"||c.qty<=0)cart=cart.filter(x=>x!==c);
   drawCart();
+});
+$("#oItems").addEventListener("change",e=>{
+  const r=e.target.closest(".oi"); if(!r)return;
+  const c=cart.find(x=>x.id===r.dataset.id&&x.size===r.dataset.size); if(!c)return;
+  c.size=e.target.value; drawCart();
 });
 const OF=["fName","fPhone","fAddr","fZip","fTime","fNote"];
 const savedCust=(()=>{try{return JSON.parse(localStorage.getItem("foto_cust")||"{}");}catch(e){return{};}})();
@@ -857,12 +860,10 @@ function openDetail(id){
   $("#dCar").scrollLeft=0;
   $("#dDots").innerHTML=imgs.length>1?imgs.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join(""):"";
   $("#dPrev").hidden=$("#dNext").hidden=imgs.length<2;
-  const opts=p.variants.map((v,k)=>`<option value="${k}">${esc(v.size)} — ${rupiah(v.price)}</option>`).join("");
   $("#dInfo").innerHTML=`<span class="cat">${esc(p.category)}${p.badge?" · "+esc(p.badge):""}</span>
     <p class="price">Mulai ${rupiah(minPrice(p))}</p>
     <p class="meta">🕒 Jam kerja ${esc(p.origin)}${p.flower?" · "+esc(p.flower):""}</p>
     <p>${esc(p.desc)}</p>
-    <label style="display:grid;gap:4px;font-size:.85rem;font-weight:600;color:var(--muted)">Pilih durasi<select id="dVar" ${p.stock?"":"disabled"}>${opts}</select></label>
     ${p.stock?"":'<p class="msg bad">Paket sedang tidak tersedia.</p>'}`;
   $("#dOrder").disabled=!p.stock;
   showM("mDetail");
@@ -876,7 +877,7 @@ $("#dPrev").addEventListener("click",()=>$("#dCar").scrollBy({left:-$("#dCar").c
 $("#dNext").addEventListener("click",()=>$("#dCar").scrollBy({left:$("#dCar").clientWidth,behavior:"smooth"}));
 $("#dOrder").addEventListener("click",()=>{
   if(!dCur)return;
-  addToCart(dCur.id,+$("#dVar").value); hideM("mDetail"); openOrder();
+  addToCart(dCur.id); hideM("mDetail"); openOrder();
 });
 $("#dShare").addEventListener("click",async()=>{
   if(!dCur)return;
@@ -901,11 +902,10 @@ $("#grid").addEventListener("click",e=>{
     if(a==="del"){if(!confirm("Hapus produk “"+products[i].name+"”?"))return;products.splice(i,1);}
     persist(true); render(); return;
   }
-  const vi=+card.querySelector("select").value;
   const ord=e.target.closest(".order");
-  if(ord&&!ord.disabled){addToCart(p.id,vi);return openOrder();}
+  if(ord&&!ord.disabled){addToCart(p.id);return openOrder();}
   const addc=e.target.closest(".addc");
-  if(addc&&!addc.disabled){addToCart(p.id,vi);return toast("✓ "+p.name+" ditambahkan ke keranjang");}
+  if(addc&&!addc.disabled){addToCart(p.id);return toast("✓ "+p.name+" ditambahkan ke keranjang");}
   if(e.target.closest(".thumb,h3"))openDetail(p.id);
 });
 
