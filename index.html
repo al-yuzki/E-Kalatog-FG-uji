@@ -8,8 +8,12 @@
 <meta name="description" content="Katalog paket jasa fotografi. Pesan mudah via WhatsApp.">
 <!--og-start-->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Katalog Jasa Foto">
-<meta property="og:description" content="Pilih paket foto dan pesan lewat WhatsApp.">
+<meta property="og:title" content="Gog Potret &amp; maut&#39;s potret29 — Katalog Jasa Foto">
+<meta property="og:description" content="Abadikan momen Anda. Pilih paket, tentukan jadwal, pesan lewat WhatsApp.">
+<meta property="og:url" content="https://al-yuzki.github.io/E-Kalatog-photographer-jakaria/">
+<meta property="og:image" content="https://al-yuzki.github.io/E-Kalatog-photographer-jakaria/img/cover-my3o3w3a.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/logo-my3o40o0.png">
 <!--og-end-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -168,13 +172,15 @@ details ol{padding-left:20px;margin-top:6px;display:grid;gap:4px}
 .oempty{text-align:center;color:var(--muted);padding:18px 0}
 
 /* Mode edit */
-.adminbar{position:fixed;left:0;right:0;bottom:0;z-index:55;background:#000;color:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;overflow-x:auto}
-.adminbar .btn{padding:9px 14px;font-size:.88rem;white-space:nowrap;flex:none}
-.adminbar .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
-.adminbar .pill{margin-left:auto;font-size:.75rem;padding:4px 10px;border-radius:999px;background:#2f6b3a;white-space:nowrap;flex:none}
+.adminbar{position:fixed;left:0;right:0;bottom:0;z-index:55;background:#000;color:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-height:60vh;overflow-y:auto}
+.adminbar .btn,.adminbar .pill{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:6px 4px;border-radius:12px;font-size:.8rem;line-height:1.25}
+.adminbar .btn.sec{background:#17171a;color:#fff;border-color:rgba(255,255,255,.35)}
+.adminbar .pill{background:#2f6b3a}
 .adminbar .pill.dirty{background:#c2410c}
-.editing{padding-bottom:70px}
-.editing .fab{bottom:calc(78px + env(safe-area-inset-bottom))}
+@media(min-width:900px){.adminbar{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.editing{padding-bottom:150px}
+.editing .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
+@media(min-width:900px){.editing{padding-bottom:80px}}
 .adm{display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed var(--line)}
 .adm button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer}
 .adm button[data-a=del]{color:var(--red)}
@@ -244,26 +250,6 @@ details ol{padding-left:20px;margin-top:6px;display:grid;gap:4px}
 .bhead,#bPay .lrow{display:grid;grid-template-columns:repeat(4,minmax(125px,1fr)) 40px;gap:6px;min-width:560px}
 .bhead{font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:4px}
 #bPay .lrow input{width:100%;min-width:0}
-#struk{display:none}
-@page{size:A4;margin:14mm}
-@media print{
-  :root,html,body,body.editing{background:#fff!important;color:#111!important;padding:0!important;overflow:visible!important;color-scheme:light!important}
-  body>*:not(#struk){display:none!important}
-  #struk{display:block;font-size:11pt;line-height:1.5}
-  #struk header{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:10px}
-  #struk header img{height:56px;width:auto;margin-bottom:4px}
-  #struk h1{font-size:18pt;font-family:'Fraunces',Georgia,serif}
-  #struk h2{font-size:14pt;text-align:right}
-  #struk .kanan{text-align:right;flex:none;white-space:nowrap}
-  #struk table{width:100%;border-collapse:collapse;margin-top:14px}
-  #struk td{padding:5px 0;border-bottom:1px solid #ccc;vertical-align:top;white-space:pre-line;overflow-wrap:anywhere}
-  #struk td:first-child{width:34%;color:#444}
-  #struk .uang td:last-child{text-align:right}
-  #struk .tebal td{font-weight:700;color:#111}
-  #struk .status{display:inline-block;border:2px solid #111;padding:4px 14px;font-weight:700;margin-top:14px}
-  #struk h3{font-size:11pt;margin-top:16px}
-  #struk ul{padding-left:18px}
-}
 </style>
 </head>
 <body>
@@ -322,7 +308,6 @@ details ol{padding-left:20px;margin-top:6px;display:grid;gap:4px}
   <button class="btn sec" id="aStore">Info Toko</button>
   <button class="btn sec" id="aJadwal">Jadwal Terisi</button>
   <button class="btn sec" id="aBayar">Transport &amp; Bayar</button>
-  <button class="btn sec" id="aStruk">Struk Booking</button>
   <button class="btn sec" id="aText">Teks Halaman</button>
   <button class="btn sec" id="aPub">Publikasi</button>
   <button class="btn sec" id="aOut">Keluar</button>
@@ -495,40 +480,6 @@ details ol{padding-left:20px;margin-top:6px;display:grid;gap:4px}
   </div>
 </div>
 
-<!-- Struk booking -->
-<div class="mbg" id="mStruk" hidden>
-  <form class="mbox" id="strukForm" novalidate>
-    <div class="mhead"><h3>Struk Booking</h3><button type="button" data-close aria-label="Tutup">✕</button></div>
-    <div class="mbody">
-      <p class="hint">Data pelanggan di sini tidak ikut dipublikasikan dan hilang saat halaman dimuat ulang. Simpan PDF-nya.</p>
-      <label>Nomor booking<input id="kNo"></label>
-      <label>Nama pelanggan *<input id="kNama" autocomplete="off"></label>
-      <label>No. WhatsApp / HP<input id="kHp" type="tel" autocomplete="off"></label>
-      <label>Isi cepat dari daftar paket<select id="kPilih"></select></label>
-      <label>Paket * (satu baris satu paket)<textarea id="kPaket" rows="2"></textarea></label>
-      <div class="two">
-        <label>Tanggal acara *<input type="date" id="kTgl"></label>
-        <label>Jam mulai<input type="time" id="kJam"></label>
-      </div>
-      <label>Lokasi acara<textarea id="kLokasi" rows="2"></textarea></label>
-      <label>Harga paket (Rp) *<input id="kHarga" inputmode="numeric"></label>
-      <div class="two">
-        <label>Transport (Rp)<input id="kOngkir" inputmode="numeric"></label>
-        <label>Diskon (Rp)<input id="kDiskon" inputmode="numeric"></label>
-      </div>
-      <label>DP / sudah dibayar (Rp)<input id="kDp" inputmode="numeric"></label>
-      <div class="sum" id="kSum"></div>
-      <label>Rekening pembayaran<select id="kRek"></select></label>
-      <label>Syarat / catatan (satu baris satu poin)<textarea id="kSyarat" rows="4"></textarea></label>
-      <p class="hint">Syarat tersimpan untuk struk berikutnya. Tekan Publikasi agar sama di perangkat lain.</p>
-      <p class="msg bad" id="kErr" role="alert" hidden></p>
-    </div>
-    <div class="mfoot"><button type="button" class="btn sec" id="kBaru">Struk baru</button><button type="submit" class="btn" style="flex:2">Cetak / Simpan PDF</button></div>
-  </form>
-</div>
-
-<div id="struk"></div>
-
 <!-- Teks halaman -->
 <div class="mbg" id="mText" hidden>
   <div class="mbox">
@@ -601,7 +552,7 @@ const rupiah=n=>"Rp"+Number(n).toLocaleString("id-ID");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const enc=new TextEncoder();
 
-const DEFAULT_SITE={"eyebrow": "Harga masih contoh", "title": "Jasa Foto\nuntuk setiap momen", "cta": "Lihat Paket", "steps": ["Pilih paket", "Isi jadwal dan lokasi", "Kirim pesanan via WhatsApp", "Konfirmasi jadwal dan DP"], "features": [], "catalogTitle": "Paket Foto", "tipsTitle": "Sebelum memesan", "strukSyarat": "Jadwal terkunci setelah DP diterima.\nPelunasan dilakukan paling lambat pada hari acara.\nSimpan struk ini sebagai bukti booking.", "tips": ["Jadwal dipastikan setelah dikonfirmasi lewat WhatsApp.", "Siapkan tanggal, jam mulai, dan lokasi acara."],
+const DEFAULT_SITE={"eyebrow": "Harga masih contoh", "title": "Jasa Foto\nuntuk setiap momen", "cta": "Lihat Paket", "steps": ["Pilih paket", "Isi jadwal dan lokasi", "Kirim pesanan via WhatsApp", "Konfirmasi jadwal dan DP"], "features": [], "catalogTitle": "Paket Foto", "tipsTitle": "Sebelum memesan", "tips": ["Jadwal dipastikan setelah dikonfirmasi lewat WhatsApp.", "Siapkan tanggal, jam mulai, dan lokasi acara."],
   cover:"", logo:"",
   ongkir:[], voucher:[], terisi:[], apiJadwal:"",
   bayar:[{nama:"Transfer Bank",info:""},{nama:"E-Wallet / QRIS",info:""},{nama:"Tunai",info:""}]
@@ -1196,73 +1147,6 @@ $("#aJadwal").addEventListener("click",()=>{$("#jApi").value=site.apiJadwal;site
 $("#aBayar").addEventListener("click",()=>{fillBayar();showM("mBayar");});
 Object.keys(tMap).forEach(id=>$("#"+id).addEventListener("input",()=>{site[tMap[id]]=$("#"+id).value;persist(true);applySite();}));
 $("#aText").addEventListener("click",()=>{fillTextForm();showM("mText");});
-
-/* ================= STRUK BOOKING ================= */
-const rekTeks=b=>[b.bank||b.nama,b.info,b.pemilik].map(x=>String(x||"").trim()).filter(Boolean).join("-");
-const rekList=()=>site.bayar.filter(b=>String(b.info||"").trim());
-const pakets=()=>products.flatMap(p=>p.variants.map(v=>({teks:p.name+" ("+v.size+")",harga:v.price})));
-const dua=n=>String(n).padStart(2,"0");
-const nomorBaru=()=>{const d=new Date();return "BK-"+String(d.getFullYear()).slice(2)+dua(d.getMonth()+1)+dua(d.getDate())+"-"+dua(d.getHours())+dua(d.getMinutes());};
-const tglId=t=>t?new Date(t+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"";
-function hitungStruk(){
-  const harga=angka($("#kHarga").value), ongkir=angka($("#kOngkir").value), diskon=angka($("#kDiskon").value), dp=angka($("#kDp").value);
-  const total=Math.max(0,harga+ongkir-diskon);
-  return {harga,ongkir,diskon,dp,total,sisa:Math.max(0,total-dp)};
-}
-function drawStrukSum(){
-  const h=hitungStruk();
-  $("#kSum").innerHTML=`<div><span>Total</span><strong>${rupiah(h.total)}</strong></div><div><span>Sisa bayar</span><strong>${rupiah(h.sisa)}</strong></div>`;
-}
-$("#aStruk").addEventListener("click",()=>{
-  $("#kPilih").innerHTML='<option value="">Pilih paket…</option>'+pakets().map((x,i)=>`<option value="${i}">${esc(x.teks)} — ${rupiah(x.harga)}</option>`).join("");
-  const lama=$("#kRek").value;
-  $("#kRek").innerHTML='<option value="">Tidak dicantumkan</option>'+rekList().map(b=>`<option>${esc(rekTeks(b))}</option>`).join("");
-  if(lama&&[...$("#kRek").options].some(o=>o.value===lama))$("#kRek").value=lama;
-  else if(rekList().length)$("#kRek").selectedIndex=1;
-  if(!$("#kNo").value)$("#kNo").value=nomorBaru();
-  $("#kSyarat").value=site.strukSyarat; $("#kErr").hidden=true; drawStrukSum(); showM("mStruk");
-});
-$("#kPilih").addEventListener("change",()=>{
-  const x=pakets()[$("#kPilih").value]; if($("#kPilih").value===""||!x)return;
-  $("#kPaket").value=[$("#kPaket").value.trim(),x.teks].filter(Boolean).join("\n");
-  $("#kHarga").value=angka($("#kHarga").value)+x.harga;
-  $("#kPilih").value=""; drawStrukSum();
-});
-["kHarga","kOngkir","kDiskon","kDp"].forEach(id=>$("#"+id).addEventListener("input",drawStrukSum));
-$("#kSyarat").addEventListener("input",()=>{site.strukSyarat=$("#kSyarat").value;persist(true);});
-$("#kBaru").addEventListener("click",()=>{
-  if(!confirm("Kosongkan isian dan buat struk baru?"))return;
-  ["kNama","kHp","kPaket","kTgl","kJam","kLokasi","kHarga","kOngkir","kDiskon","kDp"].forEach(id=>$("#"+id).value="");
-  $("#kNo").value=nomorBaru(); $("#kErr").hidden=true; drawStrukSum();
-});
-$("#strukForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const val=id=>$("#"+id).value.trim(), h=hitungStruk(), errs=[];
-  if(!val("kNama"))errs.push("Nama pelanggan");
-  if(!val("kPaket"))errs.push("Paket");
-  if(!val("kTgl"))errs.push("Tanggal acara");
-  if(!h.harga)errs.push("Harga paket");
-  if(h.harga&&h.dp>h.total)errs.push("DP (lebih besar dari total "+rupiah(h.total)+")");
-  const el=$("#kErr");
-  if(errs.length){el.textContent="Mohon lengkapi: "+errs.join(", ")+".";el.hidden=false;return;}
-  el.hidden=true;
-  const baris=(a,b,c)=>b?`<tr${c?' class="'+c+'"':""}><td>${a}</td><td>${esc(b)}</td></tr>`:"";
-  const status=h.sisa===0?"LUNAS":h.dp?"DP DITERIMA - BELUM LUNAS":"BELUM DIBAYAR";
-  const syarat=val("kSyarat").split("\n").map(x=>x.trim()).filter(Boolean);
-  const hari=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
-  $("#struk").innerHTML=`<header><div>${site.logo?`<img src="${esc(site.logo)}" alt="">`:""}<h1>${esc(store.name)}</h1>
-      <div>${esc(store.address)}</div><div>${store.whatsapp?"WhatsApp: +"+esc(store.whatsapp):""}</div></div>
-    <div class="kanan"><h2>STRUK BOOKING</h2><div>No: ${esc(val("kNo"))}</div><div>Dibuat: ${hari}</div></div></header>
-    <table>${baris("Nama pelanggan",val("kNama"))}${baris("No. HP",val("kHp"))}${baris("Paket",val("kPaket"))}${baris("Tanggal acara",tglId(val("kTgl")))}${baris("Jam mulai",val("kJam"))}${baris("Lokasi",val("kLokasi"))}</table>
-    <table class="uang">${baris("Harga paket",rupiah(h.harga))}${h.ongkir?baris("Transport",rupiah(h.ongkir)):""}${h.diskon?baris("Diskon","-"+rupiah(h.diskon)):""}${baris("Total",rupiah(h.total),"tebal")}${baris("DP / sudah dibayar",rupiah(h.dp))}${baris("Sisa bayar",rupiah(h.sisa),"tebal")}</table>
-    <div class="status">${status}</div>
-    ${val("kRek")?`<h3>Rekening pembayaran</h3><div>${esc(val("kRek"))}</div>`:""}
-    ${syarat.length?`<h3>Syarat / catatan</h3><ul>${syarat.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`;
-  const judul=document.title;
-  document.title="Struk "+val("kNo")+" "+val("kNama");
-  addEventListener("afterprint",()=>{document.title=judul;},{once:true});
-  setTimeout(()=>window.print(),150);
-});
 
 /* ================= PUBLIKASI ================= */
 let cfg={repo:"",branch:"main",file:"index.html",base:"",token:"",remember:false};
